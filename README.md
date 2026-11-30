@@ -20,7 +20,7 @@ The port updates modern Bukkit attributes, item flags and particle names. Teleme
 mvn -DskipTests install
 ```
 
-Artifact: `com.github.drakescraft_labs:SefiLib:0.3.0-Drake-1.21.11`.
+Artifact: `com.github.drakescraft_labs:SefiLib:0.3.2-Universal-26.x-SNAPSHOT`.
 
 The original project by Sefiraat and its GPL-3.0 license are preserved.
 
@@ -39,7 +39,7 @@ Release and snapshot builds of this project are published at **https://maven.dra
 | `dough-core` | `1.3.1-DRAKE-v11-SNAPSHOT` | 1.21.11 | 21 | `main` of dough-core |
 | `dough-core` | `1.3.1-Universal-26.x-SNAPSHOT` | 26.2 | 25 | `port-26x` of dough-core |
 | `SefiLib` | `0.3.0-Drake-1.21.11` | 1.21.11 | 21 | `main` of SefiLib |
-| `SefiLib` | `0.3.1-Universal-26.x-SNAPSHOT` | 26.2 | 25 | `port-26x` of SefiLib |
+| `SefiLib` | `0.3.2-Universal-26.x-SNAPSHOT` | 26.2 | 25 | `port-26x` of SefiLib |
 
 ### Maven
 
@@ -68,7 +68,7 @@ Release and snapshot builds of this project are published at **https://maven.dra
   <dependency>
     <groupId>com.github.drakescraft_labs</groupId>
     <artifactId>SefiLib</artifactId>
-    <version>0.3.1-Universal-26.x-SNAPSHOT</version>
+    <version>0.3.2-Universal-26.x-SNAPSHOT</version>
   </dependency>
 </dependencies>
 ```
@@ -86,7 +86,7 @@ dependencies {
     // 26.2 line (Java 25)
     compileOnly("com.github.drakescraft_labs:slimefun-core:11.0-Universal-26.x-SNAPSHOT")
     implementation("com.github.drakescraft_labs:dough-core:1.3.1-Universal-26.x-SNAPSHOT")
-    implementation("com.github.drakescraft_labs:SefiLib:0.3.1-Universal-26.x-SNAPSHOT")
+    implementation("com.github.drakescraft_labs:SefiLib:0.3.2-Universal-26.x-SNAPSHOT")
 
     // 1.21.11 line (Java 21) -- do not mix with the lines above
     // compileOnly("com.github.drakescraft_labs:slimefun-core:11.0-Drake-1.21.11-SNAPSHOT")
