@@ -28,7 +28,7 @@ The port updates modern Bukkit attributes, item flags and particle names. Teleme
 mvn -DskipTests install
 ```
 
-Artifact: `com.github.drakescraft_labs:SefiLib:0.3.0-Drake-1.21.11`.
+Artifact: `com.github.drakescraft_labs:SefiLib:0.3.1-Drake-1.21.11`.
 
 The original project by Sefiraat and its GPL-3.0 license are preserved.
 
