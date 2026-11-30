@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 public class DisplayGroup {
 
@@ -52,14 +53,75 @@ public class DisplayGroup {
             throw new IllegalStateException("This display's memory has been borked");
         }
 
+        // Older builds appended an entry on every addDisplay/removeDisplay, so a group could carry
+        // thousands of stale entries that every load resolved again. Compact them once and save.
+        if (pruneStaleRepeats(childList, childNames, uuid -> resolveChild(uuid) != null)) {
+            applyLists(childList, childNames);
+        }
+
         for (int i = 0; i < childList.size(); i++) {
-            final String s = childList.get(i);
-            final UUID uuid = UUID.fromString(s);
-            final Entity entity = Bukkit.getEntity(uuid);
-            if (entity == null || entity.isDead() || !(entity instanceof Display display)) {
-                continue;
+            if (resolveChild(childList.get(i)) instanceof Display display) {
+                this.displays.put(childNames.get(i), display);
             }
-            this.displays.put(childNames.get(i), display);
+        }
+    }
+
+    @Nullable
+    private Entity resolveChild(@Nonnull String rawUuid) {
+        final UUID uuid;
+        try {
+            uuid = UUID.fromString(rawUuid);
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
+        // Children sit next to their parent, so a world lookup avoids scanning every world.
+        final Entity entity = parentDisplay.getWorld().getEntity(uuid);
+        return entity == null || entity.isDead() ? null : entity;
+    }
+
+    /**
+     * Drops the dead entries of every name that appears more than once, keeping at least one
+     * entry per name. Names that appear once are never touched: their child may only be in a
+     * chunk that is not loaded yet. Both lists stay index-aligned.
+     *
+     * @return {@code true} if any entry was removed
+     */
+    static boolean pruneStaleRepeats(@Nonnull List<String> childList,
+                                     @Nonnull List<String> childNames,
+                                     @Nonnull Predicate<String> isAlive
+    ) {
+        final Map<String, Integer> counts = new HashMap<>();
+        for (String name : childNames) {
+            counts.merge(name, 1, Integer::sum);
+        }
+        if (counts.size() == childNames.size()) {
+            return false;
+        }
+        boolean pruned = false;
+        for (int i = childNames.size() - 1; i >= 0; i--) {
+            final String name = childNames.get(i);
+            if (counts.get(name) > 1 && !isAlive.test(childList.get(i))) {
+                childList.remove(i);
+                childNames.remove(i);
+                counts.merge(name, -1, Integer::sum);
+                pruned = true;
+            }
+        }
+        return pruned;
+    }
+
+    /**
+     * Removes every entry registered under {@code name}. Both lists stay index-aligned.
+     */
+    static void removeName(@Nonnull List<String> childList,
+                           @Nonnull List<String> childNames,
+                           @Nonnull String name
+    ) {
+        for (int i = childNames.size() - 1; i >= 0; i--) {
+            if (name.equals(childNames.get(i))) {
+                childList.remove(i);
+                childNames.remove(i);
+            }
         }
     }
 
@@ -81,17 +143,21 @@ public class DisplayGroup {
     }
 
     public void addDisplay(@Nonnull String name, @Nonnull Display display) {
-        // todo stop duplicate naming
         final List<String> childList = getChildList();
         final List<String> childNames = getChildNames();
         if (childList == null || childNames == null) {
             throw new IllegalArgumentException("This display doesn't appear to have a group");
         }
+        // A name is one slot: re-adding it replaces the previous child instead of stacking entries.
+        removeName(childList, childNames, name);
         childList.add(display.getUniqueId().toString());
         childNames.add(name);
         applyLists(childList, childNames);
 
-        this.displays.put(name, display);
+        final Display previous = this.displays.put(name, display);
+        if (previous != null && !previous.getUniqueId().equals(display.getUniqueId())) {
+            previous.remove();
+        }
     }
 
     @Nullable
@@ -105,8 +171,8 @@ public class DisplayGroup {
         if (childList == null || childNames == null) {
             throw new IllegalArgumentException("This display doesn't appear to have a group");
         }
-        childList.add(display.getUniqueId().toString());
-        childNames.add(name);
+        // This used to append the entry again, so both lists grew on every removal.
+        removeName(childList, childNames, name);
         applyLists(childList, childNames);
         return display;
     }

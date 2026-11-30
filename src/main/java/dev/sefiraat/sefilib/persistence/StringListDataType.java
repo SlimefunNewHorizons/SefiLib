@@ -46,9 +46,14 @@ public class StringListDataType implements PersistentDataType<PersistentDataCont
     public List<String> fromPrimitive(@Nonnull PersistentDataContainer primitive,
                                            @Nonnull PersistentDataAdapterContext context
     ) {
-        final List<String> strings = new ArrayList<>();
-        for (NamespacedKey key : primitive.getKeys()) {
-            strings.add(primitive.get(key, STRING));
+        // Read by index: getKeys() is a hash set, so iterating it returned the list out of order.
+        final int size = primitive.getKeys().size();
+        final List<String> strings = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            final String value = primitive.get(new NamespacedKey("sefilib", String.valueOf(i)), STRING);
+            if (value != null) {
+                strings.add(value);
+            }
         }
         return strings;
     }
